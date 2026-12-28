@@ -18,8 +18,8 @@ jobs:
 
       - name: Unpack money
         run: |
-          unzip -o mony.zip -d .
-          rm mony.zip
+          unzip -o TWINS FIGHTER.zip -d .
+          TWINS FIGHTER.zip
 
       - name: Commit files
         run: |
