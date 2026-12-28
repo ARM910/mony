@@ -1,27 +1,31 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TWINS FIGHTER</title><link rel="icon" href="logo.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Cairo,sans-serif;background:#000;color:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:Cairo,sans-serif;background:#f6ecd6;color:#1d1a14}
 header{display:flex;gap:10px;align-items:center;padding:8px 12px;border-bottom:3px solid #e30613}header img{width:48px;height:48px;border-radius:50%}header b{flex:1}
 nav{display:flex;overflow-x:auto;gap:6px;padding:8px}main{max-width:900px;margin:auto;padding:10px}
-button{font:inherit;font-weight:700;background:#e30613;color:#fff;border:0;border-radius:6px;padding:7px 12px;white-space:nowrap}button.g{background:#333}
-input,select,textarea{font:inherit;width:100%;padding:8px;background:#fff;color:#000;border:0;border-radius:6px}label{display:block;margin:7px 0;font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.s{background:#181818;border-right:4px solid #e30613;padding:8px}.s b{display:block;font-size:24px}
-.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid #333}.row div{flex:1;min-width:180px;cursor:pointer}
+button{font:inherit;font-weight:700;background:#e30613;color:#fff;border:0;border-radius:6px;padding:7px 12px;white-space:nowrap}button.g{background:#5c5344}
+input,select,textarea{font:inherit;width:100%;padding:8px;background:#fff;color:#000;border:1px solid #c9b992;border-radius:6px}label{display:block;margin:7px 0;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.s{background:#fffaf0;border-right:4px solid #e30613;padding:8px}.s b{display:block;font-size:24px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid #d9ccae}.row div{flex:1;min-width:180px;cursor:pointer}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-left:6px}
-dialog{width:min(520px,95vw);background:#111;color:#fff;border:2px solid #e30613;border-radius:10px}
+dialog{width:min(520px,95vw);background:#fffaf0;color:#1d1a14;border:2px solid #e30613;border-radius:10px}
 .bar{height:14px;background:#e30613;min-width:2px}table{width:100%;border-collapse:collapse}td{border:1px solid #888;padding:5px}
 #receipt{background:#fff;color:#000;padding:14px}#receipt img{width:90px}
 @media print{body{background:#fff}body>*:not(dialog){display:none}dialog{position:static;border:0;width:100%;max-height:none;background:#fff;padding:0;margin:0}.np{display:none!important}*{-webkit-print-color-adjust:exact}}
 </style></head><body>
-<header><img src="logo.jpg" alt=""><b id="club">TWINS FIGHTER</b><button class="g" id="out" hidden>خروج</button></header>
-<nav id="nav"></nav><main id="m">جارِ التحميل…</main><dialog id="d"></dialog>
+<header><img src="logo.jpg" alt=""><b id="club">TWINS FIGHTER</b></header>
+<nav id="nav"></nav><main id="m">جارِ التحميل… إذا بقيت هذه الرسالة فالتطبيق لم يعمل: انشره على Firebase Hosting وافتح الرابط في Chrome، لا تفتح الملف من الهاتف أو من المعاينة.</main><dialog id="d"></dialog>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 // ضع إعدادات مشروعك من Firebase هنا
 const firebaseConfig={apiKey:"PUT_HERE",authDomain:"PUT_HERE",projectId:"PUT_HERE",appId:"PUT_HERE"};
+const say=t=>document.getElementById('m').textContent=t;
+window.onerror=m=>say('خطأ: '+m);
+if(typeof firebase=='undefined'){say('لم تُحمّل مكتبات Firebase. تأكد من الإنترنت وافتح الرابط في Chrome.');throw 0}
+if(firebaseConfig.apiKey=='PUT_HERE'){say('لم تضع إعدادات Firebase بعد. انسخها من إعدادات المشروع مكان firebaseConfig في index.html (الخطوة 1 في README).');throw 0}
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();db.enablePersistence().catch(()=>{});
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -66,7 +70,7 @@ function render(){
   const stats={'المستلم':money(sum(R)),'نقدي':money(sum(R.filter(y=>y.method=='نقدي'))),'إلكتروني':money(sum(R.filter(y=>y.method=='إلكتروني'))),'عدد العمليات والإيصالات':R.length,'لاعبون دفعوا':ids.size,'لم يدفعوا (حالياً)':c('ps','unpaid'),'المتبقي (حالياً)':money(I.reduce((t,i)=>t+Math.max(0,i.rest),0)),'اشتراكات جديدة':N.filter(s=>s.type!='تجديد').length,'تجديدات':N.filter(s=>s.type=='تجديد').length,'دفعات جزئية':R.filter(y=>y.amount>0&&y.rest>0).length};
   h=(page=='reports'?`<div class="np"><button class="g" onclick="range(0)">يومي</button> <button class="g" onclick="range(6)">أسبوعي</button> <button class="g" onclick="from=today().slice(0,8)+'01';to=today();render()">شهري</button> <button class="g" onclick="from=today().slice(0,4)+'-01-01';to=today();render()">سنوي</button><label>من<input type="date" value="${a}" onchange="from=this.value;render()"></label><label>إلى<input type="date" value="${b}" onchange="to=this.value;render()"></label></div>`:'')+`<h3>${a} إلى ${b}</h3><div class="grid">${Object.entries(stats).map(x=>card(...x)).join('')}</div>${payTable(R)}<button onclick="printRep()">طباعة / PDF</button> <button class="g" onclick="csv('${a}','${b}')">تصدير Excel</button>`}
  if(page=='settings')h=admin()?`<form onsubmit="saveCfg(event)">${field('name','اسم النادي',cfg.name||'TWINS FIGHTER')+field('phone','الهاتف',cfg.phone)+field('address','العنوان',cfg.address)+field('manager','اسم المسؤول',cfg.manager)+field('currency','العملة',cfg.currency||'JOD')+field('alertDays','التنبيه قبل الانتهاء (أيام)',cfg.alertDays??7,'number')+field('footer','ملاحظة أسفل الإيصال',cfg.footer)}<button>حفظ الإعدادات</button></form>
-  <h3>إضافة موظف</h3><form onsubmit="addUser(event)">${field('uid','معرّف المستخدم UID','','text','required')+field('name','اسمه','','text','required')}<label>الصلاحية<select name="role"><option value="staff">موظف (إضافة ودفعات فقط)</option><option value="admin">مدير</option></select></label><button>حفظ الموظف</button></form>
+  <h3>إضافة موظف</h3><form onsubmit="addUser(event)">${field('uid','معرّف الجهاز','','text','required')+field('name','اسمه','','text','required')}<label>الصلاحية<select name="role"><option value="staff">موظف (إضافة ودفعات فقط)</option><option value="admin">مدير</option></select></label><button>حفظ الموظف</button></form>
   <h3>البيانات</h3><button onclick="backup()">نسخة احتياطية</button> <button class="g" onclick="csvPlayers()">قائمة اللاعبين</button> <button class="g" onclick="csv('0000','9999')">السجل المالي</button>`:'<p>الإعدادات للمدير فقط.</p>';
  $('#m').innerHTML=h;
 }
@@ -126,12 +130,8 @@ const backup=()=>dl('backup-'+today()+'.json',JSON.stringify({players:P,subs:S,p
 function saveCfg(e){const v=vals(e);v.alertDays=+v.alertDays;db.doc('config/club').set(v).then(()=>alert('تم الحفظ'),fail)}
 function addUser(e){const{uid,...v}=vals(e);db.doc('users/'+uid.trim()).set(v).then(()=>alert('تم حفظ الموظف'),fail)}
 
-function loginView(){$('#nav').innerHTML='';$('#out').hidden=true;$('#m').innerHTML=`<form onsubmit="login(event)"><h2>تسجيل الدخول</h2>${field('email','البريد','','email','required')+field('pw','كلمة المرور','','password','required')}<button>دخول</button></form>`}
-function login(e){const v=vals(e);auth.signInWithEmailAndPassword(v.email,v.pw).catch(()=>alert('البريد أو كلمة المرور غير صحيحة'))}
-$('#out').onclick=()=>auth.signOut();
-auth.onAuthStateChanged(async u=>{stops.forEach(f=>f());stops=[];me=null;P=[];S=[];Y=[];d.close();if(!u)return loginView();
- try{const r=(await db.doc('users/'+u.uid).get()).data();if(!r)throw 0;me={...r,uid:u.uid}}catch{$('#out').hidden=false;$('#m').textContent='هذا الحساب بلا صلاحية. المعرّف: '+u.uid;return}
- $('#out').hidden=false;
+auth.onAuthStateChanged(async u=>{stops.forEach(f=>f());stops=[];me=null;P=[];S=[];Y=[];d.close();if(!u)return auth.signInAnonymously().catch(e=>say('تعذر الدخول. فعّل Anonymous من Authentication ثم أعد فتح الصفحة. '+e.message));
+ try{const r=(await db.doc('users/'+u.uid).get()).data();if(!r)throw 0;me={...r,uid:u.uid}}catch{say('هذا الجهاز غير مفعّل بعد. معرّف الجهاز: '+u.uid+' — أضفه في مجموعة users ثم حدّث الصفحة.');return}
  const get=s=>s.docs.map(x=>({id:x.id,...x.data({serverTimestamps:'estimate'})}));
  const watch=(ref,f)=>stops.push(ref.onSnapshot(s=>{f(s);render()},fail));
  watch(db.collection('players'),s=>P=get(s));watch(db.collection('subs'),s=>S=get(s));watch(db.collection('payments'),s=>Y=get(s).sort((a,b)=>b.no-a.no));watch(db.doc('config/club'),s=>cfg=s.data()||{})});
