@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{db}/documents {
+  function user(){ return get(/databases/$(db)/documents/users/$(request.auth.uid)); }
+  function member(){ return request.auth != null && exists(/databases/$(db)/documents/users/$(request.auth.uid)); }
+  function admin(){ return member() && user().data.role == 'admin'; }
+  function mine(){ return request.resource.data.by == request.auth.uid && request.resource.data.at == request.time; }
+  match /users/{id} { allow read: if request.auth != null && (request.auth.uid == id || admin()); allow create, update: if admin(); }
+  match /config/{id} { allow read: if member(); allow write: if admin(); }
+  match /players/{id} { allow read: if member(); allow create: if member() && mine(); allow update: if admin(); }
+  match /subs/{id} { allow read: if member(); allow create: if member() && mine() && request.resource.data.price >= 0; }
+  match /payments/{id} {
+   allow read: if member();
+   allow create: if member() && mine()
+     && id == string(request.resource.data.no)
+     && getAfter(/databases/$(db)/documents/counters/receipts).data.n == request.resource.data.no
+     && (request.resource.data.amount > 0 || admin());
+  }
+  match /counters/receipts {
+   allow read: if member();
+   allow create: if member() && request.resource.data.n == 1;
+   allow update: if member() && request.resource.data.n == resource.data.n + 1;
+  }
+  match /audit/{id} { allow read: if admin(); allow create: if admin() && mine(); }
+  match /closings/{id} { allow read: if member(); allow create: if member() && mine(); }
+ }
+}
